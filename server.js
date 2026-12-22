@@ -4,12 +4,13 @@ import {
   getAccountById,
   addAccount,
   updateAccount,
+  deleteAccount,
 } from "./controller/accountController.js";
 
-const PORT = 4000
+const PORT = 4000;
 const app = express();
 
-app.use (express.json());
+app.use(express.json());
 
 app.get("/", (req, res) => {
   res.send(`
@@ -89,14 +90,12 @@ app.get("/", (req, res) => {
   `);
 });
 
-
 app.get("/accounts", getAllAccounts);
 app.post("/accounts", addAccount);
 app.get("/account/:id", getAccountById);
-app.put("/accounts/:id", updateAccount)
+app.put("/account/:id", updateAccount);
+app.delete("/account/:id", deleteAccount);
 
 app.listen(PORT, () => {
-    console.log(`Server Berjalan di http://localhost:${PORT}`);
-}); 
-
-
+  console.log(`Server Berjalan di http://localhost:${PORT}`);
+});
