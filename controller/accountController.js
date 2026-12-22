@@ -1,13 +1,13 @@
 import bcrypt from "bcrypt";
 import { accounts } from "../data/account.js";
-import { sendResponse } from "../respons/response.js";
+import { sendResponse } from "../response/respons.js";
 
 // GET /accounts - lihat semua akun
 async function getAllAccounts(req, res) {
   try {
     return sendResponse(res, 200, true, "Data semua akun", accounts);
   } catch (error) {
-    return sendResponse(res, 500, false, "Terjadi kesalahan server", null);
+    return sendResponse(res, 404, false, "Terjadi kesalahan server", null);
   }
 }
 
@@ -25,7 +25,7 @@ async function getAccountById(req, res) {
 
     return sendResponse(res, 200, true, "Detail akun", akun);
   } catch (error) {
-    return sendResponse(res, 500, false, "Terjadi kesalahan server", null);
+    return sendResponse(res, 404, false, "Terjadi kesalahan server", null);
   }
 }
 
@@ -72,44 +72,63 @@ async function addAccount(req, res) {
     );
   } catch (error) {
     console.error("Error POST /accounts:", error);
-    return sendResponse(res, 500, false, "Terjadi kesalahan pada server", null);
+    return sendResponse(res, 404, false, "Terjadi kesalahan pada server", null);
   }
 }
 async function updateAccount(req, res) {
-      try {
-        const id = Number(req.params.id);
-        if (Number.isNaN(id)) {
-          return sendResponse(res, 400, false, "ID akun tidak valid", null);
+  try {
+    const id = Number(req.params.id);
+    const akunDitemukan = accounts.find((item) => item.id === id);
 
-        }
-       
-        const index = accounts.findIndex((item) => item.id === id);
-        if (index === -1) {
-          return sendResponse(res, 404, false, "akun tidak di temukan", null);
-        }
-
-        const { nama, email, password } = req.body;
-        if (!nama || !email || !password) {
-          return sendResponse(res, 400, false, "Data wajib lengkap", null);
-        }
-
-        accounts[index] = {
-          id,
-          nama,
-          email,
-          passwordHash: await bcrypt.hash(password, 10),
-        };
-
-        return sendResponse(res, 200, true, "akun diperbarui", {
-          id,
-          nama,
-          email,
-        });
-    } catch (error) {
-      console.error("Error PUT /accounts/:id", error);
-      return sendResponse(res, 500, false, "terjadi kesalahan server", null)
+    if (!akunDitemukan) {
+      return sendResponse(res, 404, false, "Akun tidak ditemukan", null);
     }
+
+    const { nama, email, password } = req.body ?? {};
+
+    if (nama) akunDitemukan.nama = nama;
+    if (email) akunDitemukan.email = email;
+
+    const passwordBaru = password || "123456";
+    akunDitemukan.passwordHash = await bcrypt.hash(passwordBaru, 10);
+
+    return sendResponse(res, 200, true, "Akun diperbarui", {
+      id: akunDitemukan.id,
+      nama: akunDitemukan.nama,
+      email: akunDitemukan.email,
+    });
+  } catch (error) {
+    console.error("Error PUT /account/:id:", error);
+    return sendResponse(res, 500, false, "Terjadi kesalahan server", null);
   }
+}
 
-export { getAllAccounts, getAccountById, addAccount, updateAccount };
+async function deleteAccount(req, res) {
+  try {
+    const id = Number(req.params.id);
+    const index = accounts.findIndex((item) => item.id === id);
 
+    if (index === -1) {
+      return sendResponse(res, 404, false, "Akun tidak ditemukan", null);
+    }
+
+    const [akunTerhapus] = accounts.splice(index, 1);
+
+    return sendResponse(res, 200, true, "Akun berhasil dihapus", {
+      id: akunTerhapus.id,
+      nama: akunTerhapus.nama,
+      email: akunTerhapus.email,
+    });
+  } catch (error) {
+    console.error("Error DELETE /account/:id:", error);
+    return sendResponse(res, 500, false, "Terjadi kesalahan server", null);
+  }
+}
+
+export {
+  getAllAccounts,
+  getAccountById,
+  addAccount,
+  updateAccount,
+  deleteAccount,
+};
