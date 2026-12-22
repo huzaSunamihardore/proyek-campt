@@ -1,13 +1,13 @@
 import bcrypt from "bcrypt";
 import { accounts } from "../data/account.js";
-import { sendResponse } from "../respons/response.js";
+import { sendResponse } from "../response/respon.js";
 
 // GET /accounts - lihat semua akun
 async function getAllAccounts(req, res) {
   try {
     return sendResponse(res, 200, true, "Data semua akun", accounts);
   } catch (error) {
-    return sendResponse(res, 500, false, "Terjadi kesalahan server", null);
+    return sendResponse(res, 404, false, "Terjadi kesalahan server", null);
   }
 }
 
@@ -25,12 +25,11 @@ async function getAccountById(req, res) {
 
     return sendResponse(res, 200, true, "Detail akun", akun);
   } catch (error) {
-    return sendResponse(res, 500, false, "Terjadi kesalahan server", null);
+    return sendResponse(res, 404, false, "Terjadi kesalahan server", null);
   }
 }
 
 // POST /accounts - menambahkan data akun baru
-
 // Request ke-1: nextId masih 1 → akunBaru.id dapat 1, lalu nextId berubah jadi 2.
 // Request ke-2: nextId sekarang 2 → akunBaru.id dapat 2, lalu nextId berubah jadi 3.
 let nextId = 1;
@@ -73,9 +72,10 @@ async function addAccount(req, res) {
     );
   } catch (error) {
     console.error("Error POST /accounts:", error);
-    return sendResponse(res, 500, false, "Terjadi kesalahan pada server", null);
+    return sendResponse(res, 404, false, "Terjadi kesalahan pada server", null);
   }
-}
+};
+
 
 export { getAllAccounts, getAccountById, addAccount };
 
