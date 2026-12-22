@@ -73,47 +73,11 @@ async function addAccount(req, res) {
     console.error("Error POST /accounts:", error);
     return sendResponse(res, 404, false, "Terjadi kesalahan pada server", null);
   }
-<<<<<<< HEAD
-};
-
-=======
 }
-async function updateAccount(req, res) {
-      try {
-        const id = Number(req.params.id);
-        if (Number.isNaN(id)) {
-          return sendResponse(res, 400, false, "ID akun tidak valid", null);
->>>>>>> master
 
-        }
-       
-        const index = accounts.findIndex((item) => item.id === id);
-        if (index === -1) {
-          return sendResponse(res, 404, false, "akun tidak di temukan", null);
-        }
 
-        const { nama, email, password } = req.body;
-        if (!nama || !email || !password) {
-          return sendResponse(res, 400, false, "Data wajib lengkap", null);
-        }
 
-        accounts[index] = {
-          id,
-          nama,
-          email,
-          passwordHash: await bcrypt.hash(password, 10),
-        };
 
-        return sendResponse(res, 200, true, "akun diperbarui", {
-          id,
-          nama,
-          email,
-        });
-    } catch (error) {
-      console.error("Error PUT /accounts/:id", error);
-      return sendResponse(res, 500, false, "terjadi kesalahan server", null)
-    }
-  }
 
 export { getAllAccounts, getAccountById, addAccount, updateAccount };
 
