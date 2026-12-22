@@ -3,6 +3,7 @@ import {
   getAllAccounts,
   getAccountById,
   addAccount,
+  updateAccount,
 } from "./controller/accountController.js";
 
 const PORT = 4000
@@ -92,6 +93,7 @@ app.get("/", (req, res) => {
 app.get("/accounts", getAllAccounts);
 app.post("/accounts", addAccount);
 app.get("/account/:id", getAccountById);
+app.put("/accounts/:id", updateAccount)
 
 app.listen(PORT, () => {
     console.log(`Server Berjalan di http://localhost:${PORT}`);
